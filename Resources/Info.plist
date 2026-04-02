@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Vibe Island YJ</string>
+    <key>CFBundleExecutable</key>
+    <string>VibeIslandYJ</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.yj.vibe-island</string>
+    <key>CFBundleName</key>
+    <string>Vibe Island YJ</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.4.2</string>
+    <key>CFBundleVersion</key>
+    <string>5</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Vibe Island YJ needs to control terminal apps (iTerm2, Terminal) to jump to the correct window and tab when you click a session.</string>
+    <key>NSAccessibilityUsageDescription</key>
+    <string>Vibe Island YJ needs accessibility access to register global hotkeys and interact with the notch panel.</string>
+</dict>
+</plist>
