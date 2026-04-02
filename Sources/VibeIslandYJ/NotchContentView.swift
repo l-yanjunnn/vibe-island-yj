@@ -1,58 +1,187 @@
 import SwiftUI
 
+// MARK: - Notch Shape
+// Collapsed: wide bar with notch gap in the middle, wings on both sides
+// Expanded: drops down from the notch as a panel
+
+struct NotchShape: Shape {
+    var bottomRadius: CGFloat
+    var notchWidth: CGFloat
+    var isExpanded: Bool
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { .init(bottomRadius, notchWidth) }
+        set {
+            bottomRadius = newValue.first
+            notchWidth = newValue.second
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        if isExpanded {
+            return expandedPath(in: rect)
+        } else {
+            return collapsedPath(in: rect)
+        }
+    }
+
+    private func collapsedPath(in rect: CGRect) -> Path {
+        let br = bottomRadius
+        let taper: CGFloat = 1
+
+        var path = Path()
+
+        path.move(to: CGPoint(x: 0, y: 0))
+        path.addLine(to: CGPoint(x: rect.width, y: 0))
+        path.addLine(to: CGPoint(x: rect.width - taper, y: rect.height - br))
+
+        path.addCurve(
+            to: CGPoint(x: rect.width - taper - br, y: rect.height),
+            control1: CGPoint(x: rect.width - taper, y: rect.height - br * 0.4),
+            control2: CGPoint(x: rect.width - taper - br * 0.4, y: rect.height)
+        )
+
+        path.addLine(to: CGPoint(x: taper + br, y: rect.height))
+
+        path.addCurve(
+            to: CGPoint(x: taper, y: rect.height - br),
+            control1: CGPoint(x: taper + br * 0.4, y: rect.height),
+            control2: CGPoint(x: taper, y: rect.height - br * 0.4)
+        )
+
+        path.closeSubpath()
+        return path
+    }
+
+    private func expandedPath(in rect: CGRect) -> Path {
+        let br = bottomRadius
+        let taper: CGFloat = 2
+
+        var path = Path()
+
+        path.move(to: CGPoint(x: 0, y: 0))
+        path.addLine(to: CGPoint(x: rect.width, y: 0))
+        path.addLine(to: CGPoint(x: rect.width - taper, y: rect.height - br))
+
+        path.addCurve(
+            to: CGPoint(x: rect.width - taper - br, y: rect.height),
+            control1: CGPoint(x: rect.width - taper, y: rect.height - br * 0.4),
+            control2: CGPoint(x: rect.width - taper - br * 0.4, y: rect.height)
+        )
+
+        path.addLine(to: CGPoint(x: taper + br, y: rect.height))
+
+        path.addCurve(
+            to: CGPoint(x: taper, y: rect.height - br),
+            control1: CGPoint(x: taper + br * 0.4, y: rect.height),
+            control2: CGPoint(x: taper, y: rect.height - br * 0.4)
+        )
+
+        path.closeSubpath()
+        return path
+    }
+}
+
 // MARK: - Root Notch View
 
 struct NotchContentView: View {
     @ObservedObject var vm: NotchViewModel
     @State private var showConfetti = false
 
+    private var shape: NotchShape {
+        NotchShape(
+            bottomRadius: vm.isExpanded ? 24 : 12,
+            notchWidth: vm.notch.width,
+            isExpanded: vm.isExpanded
+        )
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: vm.isExpanded ? 20 : 16, style: .continuous)
-                .fill(.black)
-                .shadow(color: .black.opacity(0.4), radius: vm.isExpanded ? 20 : 8, y: 4)
+            shape.fill(.black)
 
             if vm.isExpanded {
                 ExpandedPanel(vm: vm)
                     .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
             } else {
-                CollapsedCapsule(vm: vm)
+                CollapsedBar(vm: vm)
                     .transition(.opacity)
             }
 
-            // Confetti layer
             ConfettiOverlay(isActive: $showConfetti)
         }
         .frame(width: vm.currentWidth, height: vm.currentHeight)
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: vm.isExpanded)
+        // Black background fills the rectangular window corners
+        // so gray never shows — the rounded shape sits on top of black, seamless
+        .background(Color.black)
+        .clipShape(shape)
+        .shadow(color: .black.opacity(vm.isExpanded ? 0.5 : 0.15),
+                radius: vm.isExpanded ? 24 : 6,
+                y: vm.isExpanded ? 8 : 3)
         .onChange(of: vm.allSessionsDone) { _, done in
             if done { showConfetti = true }
         }
     }
 }
 
-// MARK: - Collapsed state
+// MARK: - Collapsed bar — wings extend left and right of the notch
 
-struct CollapsedCapsule: View {
+struct CollapsedBar: View {
     @ObservedObject var vm: NotchViewModel
 
     var body: some View {
-        HStack(spacing: 8) {
-            if vm.activeCount > 0 {
-                PulsingDot(color: vm.needsAttentionCount > 0 ? .orange : .green)
-            } else {
-                Circle()
-                    .fill(.gray.opacity(0.5))
-                    .frame(width: 8, height: 8)
-            }
+        HStack(spacing: 0) {
+            // ── Left wing: session status ──
+            HStack(spacing: 6) {
+                // Status dot
+                if vm.activeCount > 0 {
+                    PulsingDot(color: vm.needsAttentionCount > 0 ? .orange : .green)
+                } else {
+                    Circle()
+                        .fill(.gray.opacity(0.4))
+                        .frame(width: 8, height: 8)
+                }
 
-            Text(vm.summaryText)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.white.opacity(0.9))
-                .lineLimit(1)
+                // Current activity text
+                if let firstActive = vm.sessionStore.sessions.first(where: {
+                    $0.status == .running || $0.status == .waitingApproval
+                }) {
+                    Text(firstActive.lastMessage)
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(1)
+                } else {
+                    Text("Idle")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.3))
+                }
+            }
+            .frame(width: vm.wingWidth, alignment: .trailing)
+            .padding(.trailing, 8)
+
+            // ── Center gap: physical notch occupies this space ──
+            Spacer()
+                .frame(width: vm.notch.width)
+
+            // ── Right wing: session count ──
+            HStack(spacing: 5) {
+                if vm.sessionStore.sessions.isEmpty {
+                    Text("No sessions")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.3))
+                } else {
+                    Text("\(vm.sessionStore.sessions.count)")
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text(vm.sessionStore.sessions.count == 1 ? "session" : "sessions")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+            }
+            .frame(width: vm.wingWidth, alignment: .leading)
+            .padding(.leading, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.horizontal, 16)
     }
 }
 

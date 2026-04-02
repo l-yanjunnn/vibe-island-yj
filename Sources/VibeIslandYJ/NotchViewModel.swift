@@ -1,6 +1,43 @@
 import SwiftUI
 import Combine
 
+/// Detects physical notch geometry from NSScreen
+struct NotchGeometry {
+    let width: CGFloat
+    let height: CGFloat
+    let centerX: CGFloat
+    let screenMaxY: CGFloat
+    let hasNotch: Bool
+
+    static func detect() -> NotchGeometry {
+        guard let screen = NSScreen.main else {
+            return .init(width: 185, height: 32, centerX: 864, screenMaxY: 1117, hasNotch: false)
+        }
+
+        if let topLeft = screen.auxiliaryTopLeftArea,
+           let topRight = screen.auxiliaryTopRightArea {
+            let notchLeft = topLeft.maxX
+            let notchRight = topRight.minX
+            return NotchGeometry(
+                width: notchRight - notchLeft,
+                height: screen.frame.maxY - max(topLeft.minY, topRight.minY),
+                centerX: (notchLeft + notchRight) / 2,
+                screenMaxY: screen.frame.maxY,
+                hasNotch: true
+            )
+        }
+
+        // No notch (external display) — use center of screen, simulated notch size
+        return NotchGeometry(
+            width: 185,
+            height: 32,
+            centerX: screen.frame.midX,
+            screenMaxY: screen.frame.maxY,
+            hasNotch: false
+        )
+    }
+}
+
 class NotchViewModel: ObservableObject {
     @Published var isExpanded = false
     @Published var isHovering = false
@@ -9,19 +46,27 @@ class NotchViewModel: ObservableObject {
     var approvalManager: ApprovalManager?
     var soundManager: SoundManager?
 
+    let notch: NotchGeometry
+
     private var collapseTimer: AnyCancellable?
     private var autoCollapseTimer: AnyCancellable?
 
     init(sessionStore: SessionStore) {
         self.sessionStore = sessionStore
+        self.notch = NotchGeometry.detect()
     }
 
-    // MARK: - Notch geometry
+    // MARK: - Notch geometry — matched to physical notch
 
-    var collapsedWidth: CGFloat { 200 }
-    var collapsedHeight: CGFloat { 32 }
+    /// Wing width on each side of the notch
+    var wingWidth: CGFloat { 140 }
 
-    var expandedWidth: CGFloat { 360 }
+    /// Collapsed: notch width + two wings extending left and right
+    var collapsedWidth: CGFloat { notch.width + wingWidth * 2 }
+    var collapsedHeight: CGFloat { notch.height }  // same height as physical notch
+
+    /// Expanded: wider panel drops down from the notch
+    var expandedWidth: CGFloat { max(collapsedWidth, 420) }
     var expandedHeight: CGFloat {
         let sessions = sessionStore.sessions
         var height: CGFloat = 48 + 16
@@ -33,6 +78,9 @@ class NotchViewModel: ObservableObject {
 
     var currentWidth: CGFloat { isExpanded ? expandedWidth : collapsedWidth }
     var currentHeight: CGFloat { isExpanded ? expandedHeight : collapsedHeight }
+
+    /// Corner radius: collapsed matches the notch's tight corners, expanded gets larger
+    var cornerRadius: CGFloat { isExpanded ? 20 : 10 }
 
     // MARK: - Derived state
 
@@ -76,11 +124,7 @@ class NotchViewModel: ObservableObject {
         isHovering = false
         collapseTimer?.cancel()
 
-        // DON'T collapse if there are pending approvals
-        guard !hasPendingApprovals else {
-            print("[NotchVM] Staying open — pending approvals exist")
-            return
-        }
+        guard !hasPendingApprovals else { return }
 
         collapseTimer = Just(())
             .delay(for: .milliseconds(400), scheduler: RunLoop.main)
@@ -92,20 +136,16 @@ class NotchViewModel: ObservableObject {
             }
     }
 
-    // MARK: - Auto behaviors (triggered by events)
+    // MARK: - Auto behaviors
 
-    /// Auto-expand: called when an event needs attention
     func autoExpand(reason: String) {
-        print("[NotchVM] Auto-expand: \(reason)")
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
             isExpanded = true
         }
     }
 
-    /// Auto-collapse: called after an approval is resolved or a brief notification
     func autoCollapse(delay: TimeInterval = 1.5) {
         guard !hasPendingApprovals else { return }
-
         autoCollapseTimer?.cancel()
         autoCollapseTimer = Just(())
             .delay(for: .seconds(delay), scheduler: RunLoop.main)
@@ -117,7 +157,6 @@ class NotchViewModel: ObservableObject {
             }
     }
 
-    /// Pulse expand: briefly expand then collapse (for completion notifications)
     func pulseExpand() {
         autoExpand(reason: "pulse notification")
         autoCollapse(delay: 3.0)
