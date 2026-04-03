@@ -1,4 +1,4 @@
-# Vibe Island YJ
+# Vibe Atoll
 
 macOS Dynamic Island 风格的 AI 编程助手监控面板。实时监控 Claude Code 会话状态，直接在刘海区域审批权限、跳转终端。
 
@@ -36,15 +36,15 @@ bash install.sh
 如果有人已经编译好了：
 
 ```bash
-# 1. 把 "Vibe Island YJ.app" 拖到 /Applications
+# 1. 把 "Vibe Atoll.app" 拖到 /Applications
 # 2. 移除 macOS 隔离标记（未签名 app 必须）
-xattr -dr com.apple.quarantine "/Applications/Vibe Island YJ.app"
+xattr -dr com.apple.quarantine "/Applications/Vibe Atoll.app"
 # 3. 双击打开
 ```
 
 ## 首次启动
 
-1. **辅助功能权限** — 系统弹窗 → "打开系统设置" → 隐私与安全性 → 辅助功能 → 打开 Vibe Island YJ
+1. **辅助功能权限** — 系统弹窗 → "打开系统设置" → 隐私与安全性 → 辅助功能 → 打开 Vibe Atoll
 2. **自动化权限** — 首次点击跳转时系统会询问是否允许控制 iTerm2 → 允许
 3. **Onboarding** — 4 页引导（环境检测 → 功能介绍 → 开始）
 4. 完成后 Notch 面板出现在屏幕顶部
@@ -77,7 +77,7 @@ Swift Package_YJ/
 ├── build.sh                   — 编译打包
 ├── Package.swift              — Swift Package 配置
 ├── Resources/Info.plist       — App 元数据
-├── Sources/VibeIslandYJ/
+├── Sources/VibeAtoll/
 │   ├── main.swift              — 入口
 │   ├── AppDelegate.swift       — 生命周期 + 权限 + 组件串联
 │   ├── SessionModel.swift      — 会话数据模型 + 事件状态机
@@ -107,7 +107,7 @@ Claude Code ──hook──→ hook.sh ──socket──→ SocketServer ─�
                     decision.json ←── ApprovalManager ←── Button click
 ```
 
-1. App 启动时将 hook 脚本写入 `~/.vibe-island-yj/hook.sh`，并注册到 `~/.claude/settings.json`
+1. App 启动时将 hook 脚本写入 `~/.vibe-atoll/hook.sh`，并注册到 `~/.claude/settings.json`
 2. Claude Code 每个事件（SessionStart、ToolUse、PermissionRequest 等）触发 hook
 3. Hook 脚本通过 Unix Socket 发送事件 JSON 到 app
 4. App 更新 UI；对于 PermissionRequest，hook 脚本阻塞等待决策文件

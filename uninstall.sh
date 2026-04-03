@@ -2,17 +2,17 @@
 set -euo pipefail
 
 # ============================================================
-# Vibe Island YJ — Uninstaller
+# Vibe Atoll — Uninstaller
 # Removes app, hooks, socket, and all related files
 # ============================================================
 
-APP_NAME="Vibe Island YJ"
+APP_NAME="Vibe Atoll"
 echo ""
 echo "  ✦ Uninstalling ${APP_NAME}..."
 echo ""
 
 # Stop running instance
-pkill -f "VibeIslandYJ" 2>/dev/null || true
+pkill -f "VibeAtoll" 2>/dev/null || true
 sleep 0.5
 
 # Remove app
@@ -22,17 +22,17 @@ if [ -d "/Applications/${APP_NAME}.app" ]; then
 fi
 
 # Remove hook script
-if [ -d "$HOME/.vibe-island-yj" ]; then
-    rm -rf "$HOME/.vibe-island-yj"
-    echo "  ✓ Removed ~/.vibe-island-yj/"
+if [ -d "$HOME/.vibe-atoll" ]; then
+    rm -rf "$HOME/.vibe-atoll"
+    echo "  ✓ Removed ~/.vibe-atoll/"
 fi
 
 # Remove socket
-rm -f /tmp/vibe-island-yj.sock
+rm -f /tmp/vibe-atoll.sock
 echo "  ✓ Removed socket"
 
 # Remove decision files
-rm -rf /tmp/vibe-island-yj-decisions
+rm -rf /tmp/vibe-atoll-decisions
 echo "  ✓ Removed decision files"
 
 # Remove our hooks from Claude Code settings (keep everything else intact)
@@ -46,7 +46,7 @@ hooks = s.get('hooks', {})
 changed = False
 for event in list(hooks.keys()):
     entries = hooks[event]
-    filtered = [e for e in entries if not any('vibe-island-yj' in h.get('command','') for h in e.get('hooks',[]))]
+    filtered = [e for e in entries if not any('vibe-atoll' in h.get('command','') for h in e.get('hooks',[]))]
     if len(filtered) != len(entries):
         changed = True
         if filtered:
@@ -64,7 +64,7 @@ else:
 fi
 
 # Reset onboarding flag
-defaults delete com.yj.vibe-island 2>/dev/null || true
+defaults delete com.yj.vibe-atoll 2>/dev/null || true
 
 echo ""
 echo "  ✦ Uninstall complete. Claude Code settings are preserved."

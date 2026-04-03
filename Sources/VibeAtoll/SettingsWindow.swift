@@ -16,7 +16,7 @@ class SettingsWindowController {
         let hostingController = NSHostingController(rootView: view)
 
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "Vibe Island YJ — Settings"
+        window.title = "Vibe Atoll — Settings"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.setContentSize(NSSize(width: 480, height: 560))
         window.center()
@@ -183,9 +183,9 @@ struct SettingsView: View {
                 .font(.system(size: 48))
                 .foregroundStyle(.blue)
 
-            Text("Vibe Island YJ")
+            Text("Vibe Atoll")
                 .font(.title.bold())
-            Text("v0.4.0")
+            Text("v0.5.0")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -226,7 +226,7 @@ struct SettingsView: View {
             if let entries = hooks[event] as? [[String: Any]] {
                 let found = entries.contains { entry in
                     (entry["hooks"] as? [[String: Any]])?.contains {
-                        ($0["command"] as? String)?.contains("vibe-island-yj") == true
+                        ($0["command"] as? String)?.contains("vibe-atoll") == true
                     } ?? false
                 }
                 hookStatuses[event] = found ? .installed : .notInstalled

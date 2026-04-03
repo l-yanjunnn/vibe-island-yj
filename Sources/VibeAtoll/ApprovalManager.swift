@@ -3,7 +3,7 @@ import Foundation
 /// Manages permission approval decisions.
 /// Flow: hook script sends PermissionRequest → polls decision file → app writes decision → hook reads it
 class ApprovalManager: ObservableObject {
-    static let decisionsDir = "/tmp/vibe-island-yj-decisions"
+    static let decisionsDir = "/tmp/vibe-atoll-decisions"
 
     @Published var pendingApprovals: [PendingApproval] = []
 

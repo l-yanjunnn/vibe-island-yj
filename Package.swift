@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "VibeIslandYJ",
+    name: "VibeAtoll",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "VibeIslandYJ",
-            path: "Sources/VibeIslandYJ"
+            name: "VibeAtoll",
+            path: "Sources/VibeAtoll"
         )
     ]
 )

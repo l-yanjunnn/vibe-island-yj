@@ -105,7 +105,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard notchController == nil else { return }
         notchController = NotchWindowController(viewModel: viewModel)
         notchController?.show()
-        print("[VibeIslandYJ] v0.4.1 Ready")
+        print("[VibeAtoll] v0.5.0 Ready")
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -130,7 +130,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if let button = statusItem?.button {
             button.image = NSImage(
                 systemSymbolName: "sparkles",
-                accessibilityDescription: "Vibe Island YJ"
+                accessibilityDescription: "Vibe Atoll"
             )
         }
 
@@ -140,7 +140,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func rebuildMenu() {
         let menu = NSMenu()
 
-        menu.addItem(withTitle: "Vibe Island YJ v0.4.1", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "Vibe Atoll v0.5.0", action: nil, keyEquivalent: "")
         menu.items.first?.isEnabled = false
         menu.addItem(.separator())
 

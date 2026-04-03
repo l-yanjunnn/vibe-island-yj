@@ -5,7 +5,7 @@ import AppKit
 
 class OnboardingWindowController {
     private var window: NSWindow?
-    private static let hasOnboardedKey = "com.yj.vibe-island.hasOnboarded"
+    private static let hasOnboardedKey = "com.yj.vibe-atoll.hasOnboarded"
 
     var needsOnboarding: Bool {
         !UserDefaults.standard.bool(forKey: Self.hasOnboardedKey)
@@ -106,7 +106,7 @@ struct OnboardingView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(.blue)
 
-            Text("Vibe Island YJ")
+            Text("Vibe Atoll")
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
 
@@ -190,7 +190,7 @@ struct OnboardingView: View {
                 .font(.system(size: 28, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
 
-            Text("The island awaits.\nStart coding to light it up.")
+            Text("The atoll awaits.\nStart coding to light it up.")
                 .font(.system(size: 16))
                 .foregroundStyle(.white.opacity(0.6))
                 .multilineTextAlignment(.center)

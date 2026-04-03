@@ -2,17 +2,17 @@
 set -euo pipefail
 
 # ============================================================
-# Vibe Island YJ — One-click installer
+# Vibe Atoll — One-click installer
 # Usage: curl -sSL <url>/install.sh | bash
 #   or:  cd "Swift Package_YJ" && bash install.sh
 # ============================================================
 
-APP_NAME="Vibe Island YJ"
+APP_NAME="Vibe Atoll"
 INSTALL_DIR="/Applications"
 BUNDLE="${INSTALL_DIR}/${APP_NAME}.app"
 
 echo ""
-echo "  ✦ Vibe Island YJ Installer"
+echo "  ✦ Vibe Atoll Installer"
 echo "  ─────────────────────────────"
 echo ""
 
@@ -64,8 +64,11 @@ rm -rf "$TEMP_BUNDLE"
 mkdir -p "$TEMP_BUNDLE/Contents/MacOS"
 mkdir -p "$TEMP_BUNDLE/Contents/Resources"
 
-cp .build/release/VibeIslandYJ "$TEMP_BUNDLE/Contents/MacOS/VibeIslandYJ"
+cp .build/release/VibeAtoll "$TEMP_BUNDLE/Contents/MacOS/VibeAtoll"
 cp Resources/Info.plist "$TEMP_BUNDLE/Contents/Info.plist"
+if [ -f "Resources/AppIcon.icns" ]; then
+    cp Resources/AppIcon.icns "$TEMP_BUNDLE/Contents/Resources/AppIcon.icns"
+fi
 
 if [ -d "Resources/Sounds" ] && [ "$(ls -A Resources/Sounds 2>/dev/null)" ]; then
     cp -r Resources/Sounds "$TEMP_BUNDLE/Contents/Resources/Sounds"
@@ -77,7 +80,7 @@ if [ -d "$BUNDLE" ]; then
     echo ""
     echo "  Existing installation found. Replacing..."
     # Kill running instance
-    pkill -f "VibeIslandYJ" 2>/dev/null || true
+    pkill -f "VibeAtoll" 2>/dev/null || true
     sleep 0.5
     rm -rf "$BUNDLE"
 fi
@@ -87,7 +90,7 @@ echo "  ✓ Installed to: $BUNDLE"
 
 # ── Step 6: Grant execute permission ──
 
-chmod +x "$BUNDLE/Contents/MacOS/VibeIslandYJ"
+chmod +x "$BUNDLE/Contents/MacOS/VibeAtoll"
 
 # ── Step 7: Remove quarantine (for unsigned apps) ──
 

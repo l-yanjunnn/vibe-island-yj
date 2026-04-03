@@ -2,7 +2,7 @@ import Foundation
 
 /// Unix Domain Socket server that receives hook events from Claude Code
 class SocketServer {
-    static let socketPath = "/tmp/vibe-island-yj.sock"
+    static let socketPath = "/tmp/vibe-atoll.sock"
 
     private var serverSocket: Int32 = -1
     private var isRunning = false

@@ -1,8 +1,8 @@
-# Vibe Island YJ — 实践路径与执行日志
+# Vibe Atoll — 实践路径与执行日志
 
 ## 项目概述
 
-从零构建一个 macOS Dynamic Island 风格的 AI 编程助手监控面板，核心功能对标 Vibe Island。
+从零构建一个 macOS Dynamic Island 风格的 AI 编程助手监控面板，核心功能对标 Vibe Atoll。
 
 **技术栈：** Swift 5.9+ / SwiftUI + AppKit / macOS 14.0+
 
@@ -73,7 +73,7 @@ Claude Code → Hook 脚本 → Unix Socket → SocketServer → SessionStore �
 ### 2026-04-03 — Phase 1 启动
 
 **做了什么：**
-1. 分析 Vibe Island.app 的二进制结构，提取全部 Swift 类名、本地化字符串、依赖关系
+1. 分析 Vibe Atoll.app 的二进制结构，提取全部 Swift 类名、本地化字符串、依赖关系
 2. 梳理出完整功能清单（Notch 面板、会话监控、权限审批、终端跳转、音效、Hook 通信）
 3. 确定 4 阶段实施路径
 4. 搭建 Phase 1 项目骨架，实现 Notch UI + Mock 数据
@@ -85,7 +85,7 @@ Claude Code → Hook 脚本 → Unix Socket → SocketServer → SessionStore �
 - 会话模型使用 ObservableObject + @Published，为 Phase 2 的实时数据接入做准备
 
 **关键发现（来自反编译分析）：**
-- Vibe Island 使用 Unix Domain Socket 而非 TCP/WebSocket 做本地通信
+- Vibe Atoll 使用 Unix Domain Socket 而非 TCP/WebSocket 做本地通信
 - Hook 脚本嵌入在二进制中（strings 可见完整 JS 代码），自动写入 Claude Code 配置
 - 终端跳转通过 AppleScript 实现（对 iTerm2/Terminal.app），IDE 跳转通过 VS Code Extension
 - 权限审批通过 localhost HTTP 回调实现（`http://localhost:{port}/permission/{id}/reply`）
@@ -98,7 +98,7 @@ Claude Code → Hook 脚本 → Unix Socket → SocketServer → SessionStore �
 **Phase 2 目标：** 将 Mock 数据替换为真实 Claude Code 会话数据
 
 **实现思路：**
-1. 在 app 内启动 Unix Domain Socket Server，监听 `/tmp/vibe-island-yj.sock`
+1. 在 app 内启动 Unix Domain Socket Server，监听 `/tmp/vibe-atoll.sock`
 2. 编写 Hook 脚本（shell），配置到 Claude Code 的 `~/.claude/settings.json`
 3. Hook 脚本在每个事件（SessionStart, Stop, PreToolUse, PostToolUse, Notification 等）发生时，通过 `nc -U` 或 `socat` 向 socket 发送 JSON
 4. SocketServer 解析 JSON，更新 SessionStore，UI 自动刷新

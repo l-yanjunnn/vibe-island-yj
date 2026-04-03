@@ -2,7 +2,7 @@ import Foundation
 
 /// Installs and manages Claude Code hooks that send events to our socket
 struct HookInstaller {
-    static let hookScriptDir = NSHomeDirectory() + "/.vibe-island-yj"
+    static let hookScriptDir = NSHomeDirectory() + "/.vibe-atoll"
     static let hookScriptPath = hookScriptDir + "/hook.sh"
     static let settingsPath = NSHomeDirectory() + "/.claude/settings.json"
 
@@ -37,12 +37,12 @@ struct HookInstaller {
         // All other events are fire-and-forget
         let script = """
         #!/bin/bash
-        # Vibe Island YJ — Claude Code Hook Script
+        # Vibe Atoll — Claude Code Hook Script
         # Reads hook event from stdin, forwards to Unix socket.
         # For PermissionRequest: waits for a decision file and outputs it.
 
-        SOCKET="/tmp/vibe-island-yj.sock"
-        DECISIONS_DIR="/tmp/vibe-island-yj-decisions"
+        SOCKET="/tmp/vibe-atoll.sock"
+        DECISIONS_DIR="/tmp/vibe-atoll-decisions"
 
         # Read all stdin
         INPUT=$(cat)
@@ -88,7 +88,7 @@ struct HookInstaller {
 
         // Ensure decisions directory exists
         try? FileManager.default.createDirectory(
-            atPath: "/tmp/vibe-island-yj-decisions",
+            atPath: "/tmp/vibe-atoll-decisions",
             withIntermediateDirectories: true
         )
 
@@ -113,7 +113,7 @@ struct HookInstaller {
         var hooks = settings["hooks"] as? [String: Any] ?? [:]
 
         let command = hookScriptPath + " --source claude"
-        let ourMarker = "vibe-island-yj"  // identify our hook entries
+        let ourMarker = "vibe-atoll"  // identify our hook entries
 
         for event in hookEvents {
             var eventHooks = hooks[event] as? [[String: Any]] ?? []
@@ -178,7 +178,7 @@ struct HookInstaller {
               var settings = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               var hooks = settings["hooks"] as? [String: Any] else { return }
 
-        let ourMarker = "vibe-island-yj"
+        let ourMarker = "vibe-atoll"
 
         for event in hookEvents {
             guard var eventHooks = hooks[event] as? [[String: Any]] else { continue }
