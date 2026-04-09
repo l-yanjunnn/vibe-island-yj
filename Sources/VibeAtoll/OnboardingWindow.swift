@@ -146,36 +146,39 @@ struct OnboardingView: View {
     }
 
     private var environmentPage: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        VStack(spacing: 0) {
             Text("Your Environment")
                 .font(.system(size: 24, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
+                .padding(.top, 32)
+                .padding(.bottom, 20)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("AI Agents")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.5))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("AI Agents")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.5))
 
-                ForEach(detectedAgents) { app in
-                    DetectedAppRow(app: app)
+                    ForEach(detectedAgents) { app in
+                        DetectedAppRow(app: app)
+                    }
+
+                    Text("Terminals & IDEs")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.5))
+                        .padding(.top, 8)
+
+                    ForEach(detectedTerminals) { app in
+                        DetectedAppRow(app: app)
+                    }
                 }
-
-                Text("Terminals & IDEs")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.5))
-                    .padding(.top, 8)
-
-                ForEach(detectedTerminals) { app in
-                    DetectedAppRow(app: app)
-                }
+                .padding(.horizontal, 40)
             }
-            .padding(.horizontal, 40)
 
             Text("Hooks are configured automatically. No action needed.")
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.4))
-            Spacer()
+                .padding(.vertical, 12)
         }
     }
 

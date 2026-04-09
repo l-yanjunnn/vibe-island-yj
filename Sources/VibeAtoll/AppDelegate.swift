@@ -12,6 +12,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKeyManager: HotKeyManager?
     private var settingsController: SettingsWindowController?
     private var onboardingController: OnboardingWindowController?
+    private var accessibilityTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Request accessibility permission (needed for global hotkeys)
@@ -72,6 +73,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Install hooks
         HookInstaller.install()
 
+        // Scan for already-running Claude Code sessions
+        sessionStore.scanExistingSessions()
+
         // Global hotkey ⌘⇧N
         hotKeyManager = HotKeyManager { [weak self] in
             guard let self else { return }
@@ -105,7 +109,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard notchController == nil else { return }
         notchController = NotchWindowController(viewModel: viewModel)
         notchController?.show()
-        print("[VibeAtoll] v0.5.0 Ready")
+        print("[VibeAtoll] v0.5.1 Ready")
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -140,7 +144,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func rebuildMenu() {
         let menu = NSMenu()
 
-        menu.addItem(withTitle: "Vibe Atoll v0.5.0", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "Vibe Atoll v0.5.1", action: nil, keyEquivalent: "")
         menu.items.first?.isEnabled = false
         menu.addItem(.separator())
 
@@ -207,6 +211,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             print("[Permissions] Accessibility: granted")
         } else {
             print("[Permissions] Accessibility: requesting — system dialog should appear")
+            startAccessibilityPolling()
+        }
+    }
+
+    /// Poll for accessibility permission grant, then auto-restart the app
+    private func startAccessibilityPolling() {
+        accessibilityTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] timer in
+            if AXIsProcessTrusted() {
+                timer.invalidate()
+                self?.accessibilityTimer = nil
+                print("[Permissions] Accessibility granted — restarting app to apply")
+                Self.restartApp()
+            }
+        }
+    }
+
+    /// Restart the app by launching a new instance and terminating this one
+    private static func restartApp() {
+        let url = Bundle.main.bundleURL
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        task.arguments = [url.path]
+        try? task.run()
+        // Brief delay to let the new instance start launching
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            NSApp.terminate(nil)
         }
     }
 }

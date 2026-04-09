@@ -133,7 +133,8 @@ class SessionStore: ObservableObject {
             }
 
         case "PermissionRequest":
-            let requestId = event.toolUseId ?? "\(sid)-\(Int(Date().timeIntervalSince1970))"
+            // Must match hook.sh fallback: d.get('tool_use_id', d.get('session_id','unknown'))
+            let requestId = event.toolUseId ?? sid
             if let idx = sessions.firstIndex(where: { $0.id == sid }) {
                 sessions[idx].status = .waitingApproval
                 let tool = event.toolName ?? "action"
@@ -230,6 +231,97 @@ class SessionStore: ObservableObject {
         }
 
         return "Using \(tool)..."
+    }
+
+    // MARK: - Scan existing Claude Code sessions
+
+    /// Scan for already-running Claude Code processes and create initial session entries.
+    /// This allows the app to pick up sessions that started before Vibe Atoll was launched.
+    func scanExistingSessions() {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let discovered = Self.discoverRunningSessions()
+            guard !discovered.isEmpty else { return }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                for session in discovered {
+                    // Don't duplicate if already tracked
+                    if !self.sessions.contains(where: { $0.id == session.id || $0.projectPath == session.projectPath }) {
+                        self.sessions.append(session)
+                    }
+                }
+                if !discovered.isEmpty {
+                    print("[SessionStore] Discovered \(discovered.count) existing session(s)")
+                }
+            }
+        }
+    }
+
+    /// Use `ps` to find running claude processes and extract their working directories
+    private static func discoverRunningSessions() -> [Session] {
+        // Find claude processes with their PIDs
+        let pgrep = Process()
+        let pgrepPipe = Pipe()
+        pgrep.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
+        pgrep.arguments = ["-f", "claude"]
+        pgrep.standardOutput = pgrepPipe
+        pgrep.standardError = FileHandle.nullDevice
+        try? pgrep.run()
+        pgrep.waitUntilExit()
+
+        let pidData = pgrepPipe.fileHandleForReading.readDataToEndOfFile()
+        let pidText = String(data: pidData, encoding: .utf8) ?? ""
+        let pids = pidText.components(separatedBy: "\n").compactMap { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+
+        guard !pids.isEmpty else { return [] }
+
+        var sessions: [Session] = []
+        var seenPaths = Set<String>()
+
+        for pid in pids {
+            // Get the working directory via lsof
+            let lsof = Process()
+            let lsofPipe = Pipe()
+            lsof.executableURL = URL(fileURLWithPath: "/usr/sbin/lsof")
+            lsof.arguments = ["-p", pid, "-Fn", "-d", "cwd"]
+            lsof.standardOutput = lsofPipe
+            lsof.standardError = FileHandle.nullDevice
+            try? lsof.run()
+            lsof.waitUntilExit()
+
+            let lsofData = lsofPipe.fileHandleForReading.readDataToEndOfFile()
+            let lsofText = String(data: lsofData, encoding: .utf8) ?? ""
+
+            // lsof output format: lines starting with 'n' contain the path
+            var cwd: String?
+            for line in lsofText.components(separatedBy: "\n") {
+                if line.hasPrefix("n") && !line.hasPrefix("n/dev") {
+                    cwd = String(line.dropFirst())
+                    break
+                }
+            }
+
+            guard let path = cwd, !path.isEmpty, !seenPaths.contains(path) else { continue }
+            seenPaths.insert(path)
+
+            // Generate a stable session ID from the PID
+            let sessionId = "discovered-\(pid)"
+            let name = projectName(from: path)
+
+            sessions.append(Session(
+                id: sessionId,
+                name: name,
+                projectPath: path,
+                status: .running,
+                lastMessage: "Discovered (running before app launch)",
+                startedAt: Date(),
+                toolName: nil,
+                tasksDone: 0,
+                tasksTotal: 0,
+                pendingApprovalId: nil
+            ))
+        }
+
+        return sessions
     }
 
     // MARK: - Mock data (for testing)

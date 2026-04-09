@@ -16,6 +16,7 @@ struct HookInstaller {
     /// Install the hook script and configure Claude Code settings
     static func install() {
         createHookScript()
+        cleanupOldHooks()
         configureClaudeSettings()
     }
 
@@ -93,6 +94,50 @@ struct HookInstaller {
         )
 
         print("[HookInstaller] Created hook script at \(hookScriptPath)")
+    }
+
+    // MARK: - Clean up hooks from old app versions (vibe-island, vibe-island-yj)
+
+    private static func cleanupOldHooks() {
+        let fm = FileManager.default
+        let settingsURL = URL(fileURLWithPath: settingsPath)
+
+        guard fm.fileExists(atPath: settingsPath),
+              let data = try? Data(contentsOf: settingsURL),
+              var settings = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var hooks = settings["hooks"] as? [String: Any] else { return }
+
+        let oldMarkers = ["vibe-island/", "vibe-island-yj/"]
+
+        for event in hooks.keys {
+            guard var eventHooks = hooks[event] as? [[String: Any]] else { continue }
+
+            eventHooks.removeAll { entry in
+                if let hookList = entry["hooks"] as? [[String: Any]] {
+                    return hookList.contains { h in
+                        guard let cmd = h["command"] as? String else { return false }
+                        return oldMarkers.contains { cmd.contains($0) }
+                    }
+                }
+                return false
+            }
+
+            if eventHooks.isEmpty {
+                hooks.removeValue(forKey: event)
+            } else {
+                hooks[event] = eventHooks
+            }
+        }
+
+        settings["hooks"] = hooks
+
+        if let data = try? JSONSerialization.data(
+            withJSONObject: settings,
+            options: [.prettyPrinted, .sortedKeys]
+        ) {
+            try? data.write(to: settingsURL)
+            print("[HookInstaller] Cleaned up old hooks from previous app versions")
+        }
     }
 
     // MARK: - Claude Code settings.json

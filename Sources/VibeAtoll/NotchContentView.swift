@@ -156,8 +156,8 @@ struct CollapsedBar: View {
                         .foregroundStyle(.white.opacity(0.3))
                 }
             }
-            .frame(width: vm.wingWidth, alignment: .trailing)
             .padding(.trailing, 8)
+            .frame(width: vm.wingWidth, alignment: .trailing)
 
             // ── Center gap: physical notch occupies this space ──
             Spacer()
@@ -178,8 +178,8 @@ struct CollapsedBar: View {
                         .foregroundStyle(.white.opacity(0.5))
                 }
             }
-            .frame(width: vm.wingWidth, alignment: .leading)
             .padding(.leading, 8)
+            .frame(width: vm.wingWidth, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
